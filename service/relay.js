@@ -4,14 +4,19 @@
 //
 // The TV's browser drops all its connections every few seconds, and some of the
 // station's servers refuse about half of all new ones. This relay keeps its own
-// connections open and prefers the servers that answer.
+// connections open and prefers the servers that answer. It remembers them in a
+// file, so the next launch starts with a good one.
 
 const dns = require('dns');
+const fs = require('fs');
 const http = require('http');
 const https = require('https');
+const net = require('net');
+const path = require('path');
 
 const ALLOWED_HOST = /^[a-z0-9-]+\.webvideocore\.net$/;
 const DNS_HOST = 'cdnvideo.webvideocore.net';
+const SAVE_FILE = path.join(__dirname, 'servers.json');
 const DNS_EVERY_MS = 10000;
 const NEXT_TRY_MS = 600;     // no answer yet: also try another server
 const TRY_TIMEOUT_MS = 4000;
@@ -21,19 +26,46 @@ const FORGET_MS = 600000;    // forget servers DNS no longer returns
 
 const servers = new Map();   // ip -> { ip, agent, seenAt, failedAt, answeredAt }
 
+let saved = '';
+
+function addServer(ip) {
+  if (!servers.has(ip)) {
+    servers.set(ip, {
+      ip: ip, failedAt: 0, answeredAt: 0, seenAt: 0,
+      agent: new https.Agent({ keepAlive: true, maxFreeSockets: 2 })
+    });
+  }
+  servers.get(ip).seenAt = Date.now();
+}
+
+// The file lists the servers that answered, best first.
+function restore() {
+  try {
+    saved = fs.readFileSync(SAVE_FILE, 'utf8');
+    const ips = JSON.parse(saved).filter((ip) => net.isIPv4(ip));
+    ips.forEach((ip, i) => {
+      addServer(ip);
+      servers.get(ip).answeredAt = ips.length - i; // keeps the order; any new answer beats it
+    });
+  } catch (e) {
+    saved = ''; // first launch, or a damaged file
+  }
+}
+
+function save() {
+  const text = JSON.stringify(ranked().filter((s) => s.answeredAt).map((s) => s.ip));
+  if (text === saved || text === '[]') { return; }
+  saved = text;
+  fs.writeFile(SAVE_FILE, text, (err) => {
+    if (err) { console.warn('servers not saved: ' + err.message); }
+  });
+}
+
 function findServers() {
   // Each lookup returns one server, so the list builds up over time.
   dns.lookup(DNS_HOST, { family: 4 }, (err, ip) => {
     const now = Date.now();
-    if (!err) {
-      if (!servers.has(ip)) {
-        servers.set(ip, {
-          ip: ip, failedAt: 0, answeredAt: 0, seenAt: now,
-          agent: new https.Agent({ keepAlive: true, maxFreeSockets: 2 })
-        });
-      }
-      servers.get(ip).seenAt = now;
-    }
+    if (!err) { addServer(ip); }
     servers.forEach((s) => {
       if (now - s.seenAt > FORGET_MS && now - s.answeredAt > FORGET_MS) {
         s.agent.destroy();
@@ -126,8 +158,9 @@ function relay(target, res) {
 }
 
 function start() {
+  restore();
   findServers();
-  setInterval(findServers, DNS_EVERY_MS);
+  setInterval(() => { findServers(); save(); }, DNS_EVERY_MS);
   const server = http.createServer((req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     let target;

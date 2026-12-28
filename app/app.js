@@ -21,6 +21,7 @@
     loader: window.StreamService.Loader,
     backBufferLength: 30,
     liveSyncDurationCount: 5,
+    startFragPrefetch: true, // before attach(), see load()
     manifestLoadPolicy: loadPolicy(15000),
     playlistLoadPolicy: loadPolicy(15000),
     keyLoadPolicy: loadPolicy(15000),
@@ -65,6 +66,22 @@
     video.load();
   }
 
+  function play() {
+    var started = video.play();
+    if (started) {
+      started.catch(function (err) {
+        // Other failures arrive through the error event or the stall check.
+        if (err.name === 'NotAllowedError') { stop('blocked'); }
+      });
+    }
+  }
+
+  function attach() {
+    lastProgressAt = Date.now();
+    hls.attachMedia(video);
+    play();
+  }
+
   function load() {
     unload();
     lastTime = 0;
@@ -78,16 +95,12 @@
       });
       window.Visualizer.attach(hls);
       hls.loadSource(url);
-      hls.attachMedia(video);
+      // The TV loads the app hidden and then shows it: download meanwhile, and
+      // attach the player once the app is visible.
+      if (!document.hidden) { attach(); }
     } else {
       video.src = url;
-    }
-    var started = video.play();
-    if (started) {
-      started.catch(function (err) {
-        // Other failures arrive through the error event or the stall check.
-        if (err.name === 'NotAllowedError') { stop('blocked'); }
-      });
+      play();
     }
   }
 
@@ -113,7 +126,8 @@
     render('retrying');
     // Ask for the service again too, in case it was what stopped.
     retryTimer = setTimeout(function () {
-      window.StreamService.connect(function () { if (wanted) { load(); } });
+      window.StreamService.connect();
+      load();
     }, delay);
   }
 
@@ -157,7 +171,13 @@
   // Leaving the app stops the stream; returning reconnects if it was on.
   document.addEventListener('visibilitychange', function () {
     if (!wanted) { return; }
-    if (document.hidden) { unload(); } else { start(); }
+    if (document.hidden) {
+      unload();
+    } else if (hls && !hls.media) {
+      attach();
+    } else {
+      start();
+    }
   });
 
   toggleBtn.addEventListener('click', toggle);
@@ -187,5 +207,6 @@
 
   refreshBtn.focus();
   render('connecting');
-  window.StreamService.connect(start);
+  window.StreamService.connect();
+  start();
 }());

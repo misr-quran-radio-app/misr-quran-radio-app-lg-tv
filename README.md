@@ -73,7 +73,7 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 | `app/visualizer.js` | Bars that move with the sound |
 | `app/settings.js` | Settings window: screensaver on or off, colour theme |
 | `app/autoclose.js` | Closes the app after a chosen time |
-| `app/loader.js` | Sends stream requests through the service |
+| `app/loader.js` | Sends stream requests directly at first, then through the service |
 | `service/relay.js` | Fetches the stream over steady connections to the station's servers |
 | `service/index.js`, `service/services.json` | Runs the relay as a webOS service |
 | `app/index.html`, `app/style.css` | The screen |
@@ -84,7 +84,8 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 
 - **The stream stops working everywhere:** the station may have changed its address. Update it in `app/config.js`.
 - **Why hls.js:** the built-in HLS player on webOS 22 hangs on this stream without an error. It is only used if hls.js is not supported.
-- **Why there is a service:** the test TV's browser dropped all its connections every few seconds, and some of the station's servers refuse about half of all new ones. Together that caused long silences. The service runs outside the browser, keeps its connections open and prefers the servers that answer.
+- **Why there is a service:** the test TV's browser dropped all its connections every few seconds, and some of the station's servers refuse about half of all new ones. Together that caused long silences. The service runs outside the browser, keeps its connections open and prefers the servers that answer. It saves them in a file for the next launch.
+- **How the sound starts quickly:** the TV needs about 5 seconds to start the service, so the app fetches the stream directly until then and moves to the service when it is ready.
 - **In Chrome there is no service:** the stream is fetched directly, so test connection problems on the TV.
 - **The sound is about 25 seconds behind live:** that buffer covers short interruptions.
 - **All times are Cairo time:** the app calculates Egypt's summer time itself, because webOS 22 does not know it returned in 2023.
