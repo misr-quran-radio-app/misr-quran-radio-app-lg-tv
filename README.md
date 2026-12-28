@@ -9,64 +9,30 @@ Tested on webOS 22 (Chromium 87).
 
 ## Requirements
 
-- Node.js and npm. LG recommends Node 14–16 for its tools; Node 24 has worked for this project.
+- Node.js 20 or newer, with npm. LG's tools need it; Node 24 has worked for this project.
 - Google Chrome, for testing on a computer
 - An [LG Developer account](https://webostv.developer.lge.com)
 - An LG TV on the same network as the computer
 
 ## Installation
 
-Steps 1 to 4 are needed only once.
-
-### 1. Get the tools
-
-In the project folder, run:
-
-```
-npm install
-```
-
-This also installs LG's command-line tools for this project. The `npx ares-…` commands below use them.
-
-### 2. Prepare the TV
+### 1. Prepare the TV (once)
 
 1. Install **Developer Mode** from the LG store on the TV, and sign in with your LG Developer account.
 2. Turn on **Dev Mode Status**. The TV restarts.
 3. Open Developer Mode again and turn on **Key Server**. Leave the app open: it shows the TV's IP address and the passphrase you need next.
 
-### 3. Add the TV
+### 2. Run the script
 
-Replace `TV_IP` with the TV's IP address:
-
-```
-npx ares-setup-device --add tv -i "host=TV_IP" -i "port=9922" -i "username=prisoner"
-```
-
-Keep the name `tv`, because the npm scripts use it.
-
-### 4. Get the TV's key
+In the project folder, run:
 
 ```
-npx ares-novacom --device tv --getkey
+npm run setup-tv
 ```
 
-When it asks for the passphrase, enter the one shown in the Developer Mode app. It is case-sensitive.
+It gets LG's tools, connects to the TV, then installs and opens the app. The first time, it asks for the TV's IP address and the passphrase shown in the Developer Mode app. The passphrase is case-sensitive.
 
-Check the connection. This should show the TV's model and webOS version:
-
-```
-npx ares-device --device tv --system-info
-```
-
-### 5. Install and open the app
-
-```
-npm run package
-npm run install-tv
-npm run launch-tv
-```
-
-The app also appears among the TV's apps. To install a newer version, repeat this step.
+Run it again to install a newer version. It skips the steps that are already done.
 
 ### Keep it installed
 
@@ -74,9 +40,25 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 
 ### If something goes wrong
 
-- **The TV's IP address changed:** run `npx ares-setup-device --modify tv -i "host=TV_IP"` with the new address.
-- **The TV refuses the connection or the key:** check that Developer Mode and Key Server are on, then repeat step 4.
-- **The app is gone from the TV:** Developer Mode has probably expired. Turn it on again, then repeat steps 4 and 5.
+- **The TV's IP address changed:** run `npm run setup-tv -- TV_IP` with the new address.
+- **The TV refuses the connection or the key:** check that Developer Mode and Key Server are on, then run the script again.
+- **The app is gone from the TV:** Developer Mode has probably expired. Turn it on again, then run the script again.
+
+### The same steps by hand
+
+Replace `TV_IP` with the TV's IP address. Keep the name `tv`, because the npm scripts use it.
+
+```
+npm install
+npx ares-setup-device --add tv -i "host=TV_IP" -i "port=9922" -i "username=prisoner"
+npx ares-novacom --device tv --getkey
+npx ares-device --device tv --system-info
+npm run package
+npm run install-tv
+npm run launch-tv
+```
+
+The third command asks for the passphrase. The fourth checks the connection: it should show the TV's model.
 
 ## Test on a computer
 
@@ -109,6 +91,7 @@ npm run inspect-tv
 | `app/loader.js` | Sends stream requests directly at first, then through the service |
 | `service/relay.js` | Fetches the stream over steady connections to the station's servers |
 | `service/index.js`, `service/services.json` | Runs the relay as a webOS service |
+| `scripts/setup-tv.js` | Connects to the TV and installs the app |
 | `app/index.html`, `app/style.css` | The screen |
 | `app/appinfo.json` | App ID, name and version |
 | `app/lib/` | Bundled copy of [hls.js](https://github.com/video-dev/hls.js) and its license |
