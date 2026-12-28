@@ -1,0 +1,5 @@
+{
+  "id": "org.quranradio.app.service",
+  "description": "Keeps steady connections to the station's servers",
+  "services": [{ "name": "org.quranradio.app.service" }]
+}

@@ -1,8 +1,31 @@
 (function () {
   'use strict';
 
-  var STALL_MS = 15000;
-  var MAX_RETRY_MS = 30000;
+  var SILENT_MS = 3000;        // no progress for this long: tell the listener
+  // No progress for this long: reconnect from scratch. hls.js retries by itself
+  // first; the built-in player does not.
+  var STALL_MS = { hls: 45000, builtIn: 15000 };
+  var MAX_RETRY_MS = 10000;
+  var REFRESH_GUARD_MS = 8000; // ignore repeated refreshes while connecting
+
+  // Play about 25 seconds behind live, so the buffer covers short interruptions.
+  // The service answers or gives up within 12 seconds.
+  function loadPolicy(maxLoadTimeMs) {
+    var again = { maxNumRetry: 8, retryDelayMs: 500, maxRetryDelayMs: 2000 };
+    return { default: {
+      maxTimeToFirstByteMs: 13000, maxLoadTimeMs: maxLoadTimeMs,
+      timeoutRetry: again, errorRetry: again
+    } };
+  }
+  var HLS_CONFIG = {
+    loader: window.StreamService.Loader,
+    backBufferLength: 30,
+    liveSyncDurationCount: 5,
+    manifestLoadPolicy: loadPolicy(15000),
+    playlistLoadPolicy: loadPolicy(15000),
+    keyLoadPolicy: loadPolicy(15000),
+    fragLoadPolicy: loadPolicy(20000)
+  };
   var KEY = { LEFT: 37, RIGHT: 39, PLAY: 415, PAUSE: 19, STOP: 413 };
   var TEXT = {
     connecting: 'جارٍ الاتصال…',
@@ -47,7 +70,7 @@
     var url = window.APP_CONFIG.streamUrl;
     // webOS 22's built-in HLS player hangs on this stream, so hls.js comes first.
     if (window.Hls.isSupported()) {
-      hls = new window.Hls({ backBufferLength: 30 });
+      hls = new window.Hls(HLS_CONFIG);
       hls.on(window.Hls.Events.ERROR, function (event, data) {
         if (data.fatal) { retry(); }
       });
@@ -85,7 +108,22 @@
     retries += 1;
     unload();
     render('retrying');
-    retryTimer = setTimeout(load, delay);
+    // Ask for the service again too, in case it was what stopped.
+    retryTimer = setTimeout(function () {
+      window.StreamService.connect(function () { if (wanted) { load(); } });
+    }, delay);
+  }
+
+  function refresh() {
+    var connecting = wanted && !retryTimer && lastTime === 0;
+    if (connecting && Date.now() - lastProgressAt < REFRESH_GUARD_MS) { return; }
+    // While sound is playing, jump to the live point and keep the buffer.
+    var playing = statusEl.getAttribute('data-state') === 'playing';
+    if (hls && playing && hls.liveSyncPosition) {
+      if (hls.liveSyncPosition > video.currentTime) { video.currentTime = hls.liveSyncPosition; }
+      return;
+    }
+    start();
   }
 
   function toggle() { if (wanted) { stop(); } else { start(); } }
@@ -104,8 +142,14 @@
     }
   });
   setInterval(function () {
-    if (wanted && !retryTimer && !document.hidden && Date.now() - lastProgressAt > STALL_MS) { retry(); }
-  }, 2000);
+    if (!wanted || retryTimer || document.hidden) { return; }
+    var silentFor = Date.now() - lastProgressAt;
+    if (silentFor > (hls ? STALL_MS.hls : STALL_MS.builtIn)) {
+      retry();
+    } else if (silentFor > SILENT_MS && statusEl.getAttribute('data-state') === 'playing') {
+      render('retrying');
+    }
+  }, 1000);
 
   // Leaving the app stops the stream; returning reconnects if it was on.
   document.addEventListener('visibilitychange', function () {
@@ -114,7 +158,7 @@
   });
 
   toggleBtn.addEventListener('click', toggle);
-  refreshBtn.addEventListener('click', start);
+  refreshBtn.addEventListener('click', refresh);
 
   // Magic Remote pointer: hovering moves the focus too.
   [toggleBtn, refreshBtn].forEach(function (btn) {
@@ -132,5 +176,6 @@
   });
 
   refreshBtn.focus();
-  start();
+  render('connecting');
+  window.StreamService.connect(start);
 }());

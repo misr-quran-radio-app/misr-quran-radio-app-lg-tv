@@ -66,6 +66,9 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 |---|---|
 | `app/config.js` | Stream address |
 | `app/app.js` | Playback, reconnecting and remote keys |
+| `app/loader.js` | Sends stream requests through the service |
+| `service/relay.js` | Fetches the stream over steady connections to the station's servers |
+| `service/index.js`, `service/services.json` | Runs the relay as a webOS service |
 | `app/index.html`, `app/style.css` | The screen |
 | `app/appinfo.json` | App ID, name and version |
 | `app/lib/` | Bundled copy of [hls.js](https://github.com/video-dev/hls.js) and its license |
@@ -74,4 +77,7 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 
 - **The stream stops working everywhere:** the station may have changed its address. Update it in `app/config.js`.
 - **Why hls.js:** the built-in HLS player on webOS 22 hangs on this stream without an error. It is only used if hls.js is not supported.
+- **Why there is a service:** the test TV's browser dropped all its connections every few seconds, and some of the station's servers refuse about half of all new ones. Together that caused long silences. The service runs outside the browser, keeps its connections open and prefers the servers that answer.
+- **In Chrome there is no service:** the stream is fetched directly, so test connection problems on the TV.
+- **The sound is about 25 seconds behind live:** that buffer covers short interruptions.
 - **Changing the version:** update it in `app/appinfo.json`, and in both `version` and the `install-tv` script in `package.json`.
