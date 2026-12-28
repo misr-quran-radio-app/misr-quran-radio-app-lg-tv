@@ -164,14 +164,21 @@
   refreshBtn.addEventListener('click', refresh);
 
   // Magic Remote pointer: hovering moves the focus too.
-  [toggleBtn, refreshBtn].forEach(function (btn) {
+  var buttons = [toggleBtn, refreshBtn, document.getElementById('settings-open')];
+  buttons.forEach(function (btn) {
     btn.addEventListener('mouseenter', function () { btn.focus(); });
   });
 
+  // The first button is on the right.
+  function moveFocus(step) {
+    var index = buttons.indexOf(document.activeElement) + step;
+    buttons[Math.max(0, Math.min(index, buttons.length - 1))].focus();
+  }
+
   document.addEventListener('keydown', function (e) {
     switch (e.keyCode) {
-      case KEY.RIGHT: toggleBtn.focus(); break;
-      case KEY.LEFT: refreshBtn.focus(); break;
+      case KEY.RIGHT: moveFocus(-1); break;
+      case KEY.LEFT: moveFocus(1); break;
       case KEY.PLAY: if (!wanted) { start(); } break;
       case KEY.PAUSE:
       case KEY.STOP: if (wanted) { stop(); } break;

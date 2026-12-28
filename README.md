@@ -70,6 +70,7 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 | `app/schedule.js` | Programme list, current programme and progress |
 | `app/prayers.js` | Prayer times, the current prayer and the countdown to the next |
 | `app/visualizer.js` | Bars that move with the sound |
+| `app/settings.js` | Settings window, screensaver on or off |
 | `app/loader.js` | Sends stream requests through the service |
 | `service/relay.js` | Fetches the stream over steady connections to the station's servers |
 | `service/index.js`, `service/services.json` | Runs the relay as a webOS service |
@@ -87,4 +88,5 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 - **All times are Cairo time:** the app calculates Egypt's summer time itself, because webOS 22 does not know it returned in 2023.
 - **The Hijri date is one day off:** it is calculated and can differ from the official date in Egypt. Set `hijriOffsetDays` in `app/config.js` to `1` or `-1`.
 - **The broadcast day starts around 1 AM:** until then the app shows the previous day's list.
+- **Turning the screensaver off:** webOS shows no screensaver over full-screen video, so the app makes the stream's hidden video full screen behind its own screen.
 - **Changing the version:** update it in `app/appinfo.json`, and in both `version` and the `install-tv` script in `package.json`.
