@@ -184,7 +184,8 @@
   refreshBtn.addEventListener('click', refresh);
 
   // Magic Remote pointer: hovering moves the focus too.
-  var buttons = [toggleBtn, refreshBtn, document.getElementById('settings-open')];
+  var buttons = [toggleBtn, refreshBtn].concat(
+    Array.prototype.slice.call(document.querySelectorAll('.icon-button')));
   buttons.forEach(function (btn) {
     btn.addEventListener('mouseenter', function () { btn.focus(); });
   });

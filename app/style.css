@@ -32,7 +32,7 @@ body { color: var(--text); font-family: "LG Smart UI", "Noto Naskh Arabic", "Not
 /* The TV leaves the video's area visible in its screensaver, so keep it tiny.
    It never starts the screensaver over full-screen video; see settings.js. */
 #player { position: fixed; top: 0; left: 0; width: 1px; height: 1px; }
-.always-on #player { width: 100%; height: 100%; }
+.always-on #player, .night #player { width: 100%; height: 100%; }
 #screen {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1;
   display: flex; flex-direction: column; padding: 44px 80px 36px;
@@ -76,6 +76,8 @@ h3 { margin-bottom: 16px; font-size: 40px; color: var(--accent); }
 #prayers svg { flex: none; width: 36px; height: 36px; fill: var(--accent); }
 #prayers div { margin-right: 12px; line-height: 1.25; }
 #prayers .countdown { font-size: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+.rounded, .night .exact, .night .seconds { display: none; }
+.night .rounded { display: inline; }
 #prayers .countdown:empty { display: none; }
 #prayers .time { display: inline-block; margin-right: 12px; direction: ltr; color: var(--accent); }
 #prayers .current { background: var(--text); color: var(--background); font-weight: bold; }
@@ -100,8 +102,26 @@ button {
 button:focus { outline: none; color: var(--background); background: var(--text); border-color: var(--accent); }
 button svg { flex: none; width: 40px; height: 40px; margin-left: 16px; fill: currentColor; }
 #toggle[data-action="stop"] .icon-play, #toggle[data-action="play"] .icon-stop { display: none; }
-#settings-open { min-width: 0; width: 92px; margin-left: 0; padding: 0; }
-#settings-open svg { margin: 0; }
+.controls button { margin-left: 16px; }
+.controls #toggle { min-width: 200px; }
+.controls .icon-button { min-width: 0; width: 92px; padding: 0; }
+.controls .icon-button:last-child { margin-left: 0; }
+.icon-button svg { margin: 0; }
+
+/* Night mode: only the clock, the current programme and the next prayer */
+.night #screen { background: #000; cursor: none; }
+.night #screen > * { visibility: hidden; }
+.night #progress { opacity: 0; } /* schedule.js sets its visibility */
+.night #clock, .night #now-title, .night #prayers .next {
+  visibility: visible; position: fixed; right: 160px; left: 160px;
+  min-height: 0; margin: 0; text-align: center; font-weight: normal; color: #8c8573;
+}
+.night #clock { top: 250px; font-size: 200px; }
+.night #now-title { top: 560px; font-size: 60px; }
+.night #prayers .next { top: 780px; font-size: 44px; color: #6e6959; background: none; }
+.night #prayers .next svg { width: 52px; height: 52px; fill: #7d6a3a; }
+.night #prayers .next .time { color: #7d6a3a; }
+.night #prayers .next .countdown { font-size: 40px; }
 
 #settings {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2;

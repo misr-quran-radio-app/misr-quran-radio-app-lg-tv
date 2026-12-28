@@ -47,7 +47,8 @@
     request = send('registerScreenSaverRequest', { subscribe: true, clientName: CLIENT }, function (reply) {
       if (reply.returnValue === false) { console.warn('screensaver: ' + reply.errorText); }
       if (reply.state !== 'Active') { return; }
-      var ack = allowed || document.hidden; // true lets it start
+      var night = document.body.classList.contains('night');
+      var ack = document.hidden || (allowed && !night); // true lets it start
       answer = send('responseScreenSaverRequest', {
         clientName: CLIENT, ack: ack, timestamp: reply.timestamp
       }, function (result) {
@@ -94,6 +95,7 @@
   });
 
   window.addEventListener('popstate', function () {
+    if (!isOpen()) { return; } // it was night mode, see night.js
     if (!cities.hidden) { showCities(false); return; }
     dialog.hidden = true;
     openBtn.focus();

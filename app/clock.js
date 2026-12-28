@@ -33,9 +33,11 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  function timeText(date) {
+  // Night mode hides the seconds.
+  function timeHtml(date) {
     var h = date.getUTCHours();
-    return pad(h % 12 || 12) + ':' + pad(date.getUTCMinutes()) + ':' + pad(date.getUTCSeconds()) +
+    return pad(h % 12 || 12) + ':' + pad(date.getUTCMinutes()) +
+      '<span class="seconds">:' + pad(date.getUTCSeconds()) + '</span>' +
       (h < 12 ? ' AM' : ' PM');
   }
 
@@ -61,7 +63,7 @@
 
   function tick() {
     var now = cairoNow();
-    clockEl.textContent = timeText(now);
+    clockEl.innerHTML = timeHtml(now);
     dayEl.textContent = WEEKDAYS[now.getUTCDay()];
     miladiEl.textContent = miladiText(now);
     hijriEl.textContent = hijriText(now);

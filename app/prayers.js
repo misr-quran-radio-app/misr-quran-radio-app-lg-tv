@@ -57,6 +57,12 @@
     }).join(':');
   }
 
+  // Night mode shows whole minutes, rounded up to agree with its clock.
+  function countdownHtml(ms) {
+    return 'متبقي <span class="exact">' + countdownText(ms) + '</span>' +
+      '<span class="rounded">' + countdownText(Math.ceil(ms / MINUTE) * MINUTE).slice(0, 5) + '</span>';
+  }
+
   function timeOf(row) { return times[row.getAttribute('data-prayer')]; }
 
   // Highlights the current prayer and counts down to the next one.
@@ -70,9 +76,8 @@
     var prayers = rows.filter(function (row) { return row.getAttribute('data-prayer') !== 'sunrise'; });
     var next = prayers.filter(function (row) { return timeOf(row) > now; })[0] || prayers[0];
     rows.forEach(function (row) {
-      row.className = row === current ? 'current' : '';
-      row.querySelector('.countdown').textContent =
-        row === next ? 'متبقي ' + countdownText((timeOf(row) - now + DAY) % DAY) : '';
+      row.className = (row === current ? 'current ' : '') + (row === next ? 'next' : '');
+      row.querySelector('.countdown').innerHTML = row === next ? countdownHtml((timeOf(row) - now + DAY) % DAY) : '';
     });
   }
 
