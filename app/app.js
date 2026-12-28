@@ -27,7 +27,8 @@
     keyLoadPolicy: loadPolicy(15000),
     fragLoadPolicy: loadPolicy(20000)
   };
-  var KEY = { LEFT: 37, RIGHT: 39, PLAY: 415, PAUSE: 19, STOP: 413 };
+  // The red and green keys are in settings.js and night.js.
+  var KEY = { LEFT: 37, RIGHT: 39, PLAY: 415, PAUSE: 19, STOP: 413, YELLOW: 405, BLUE: 406 };
   var TEXT = {
     connecting: 'جارٍ الاتصال…',
     playing: 'بث مباشر',
@@ -203,6 +204,8 @@
       case KEY.PLAY: if (!wanted) { start(); } break;
       case KEY.PAUSE:
       case KEY.STOP: if (wanted) { stop(); } break;
+      case KEY.BLUE: if (!e.repeat) { toggle(); } break;
+      case KEY.YELLOW: if (!e.repeat) { refresh(); } break;
     }
   });
 

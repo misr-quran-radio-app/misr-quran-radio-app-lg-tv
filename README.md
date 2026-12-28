@@ -3,7 +3,7 @@
 An unofficial LG webOS TV app that plays the live audio of
 [إذاعة القرآن الكريم من القاهرة](https://misrquran.gov.eg/home) (Quran Radio, Cairo).
 
-It shows the current programme with a progress bar, today's programme list, prayer times, a digital clock, and the Gregorian and Hijri dates. Two buttons control the sound, Refresh and Stop/Play, and the app reconnects by itself if the stream drops. On the remote, Up and Down scroll the list. The moon button opens night mode, a dark screen with only the clock, the current programme and the next prayer.
+It shows the current programme with a progress bar, today's programme list, prayer times, a digital clock, and the Gregorian and Hijri dates. Two buttons control the sound, Refresh and Stop/Play, and the app reconnects by itself if the stream drops. On the remote, Up and Down scroll the list. The moon button opens night mode, a dark screen with only the clock, the current programme and the next prayer. The remote's colour buttons work too: blue stops or plays, yellow refreshes, green opens night mode and red opens the settings.
 
 Tested on webOS 22 (Chromium 87).
 
