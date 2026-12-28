@@ -14,37 +14,51 @@ Tested on webOS 22 (Chromium 87).
 - An [LG Developer account](https://webostv.developer.lge.com)
 - An LG TV on the same network as the computer
 
-## Set up
+## Installation
+
+Steps 1 to 4 are needed only once.
+
+### 1. Get the tools
+
+In the project folder, run:
 
 ```
 npm install
 ```
 
-## Test in Chrome
+This also installs LG's command-line tools for this project. The `npx ares-…` commands below use them.
+
+### 2. Prepare the TV
+
+1. Install **Developer Mode** from the LG store on the TV, and sign in with your LG Developer account.
+2. Turn on **Dev Mode Status**. The TV restarts.
+3. Open Developer Mode again and turn on **Key Server**. Leave the app open: it shows the TV's IP address and the passphrase you need next.
+
+### 3. Add the TV
+
+Replace `TV_IP` with the TV's IP address:
 
 ```
-google-chrome app/index.html
+npx ares-setup-device --add tv -i "host=TV_IP" -i "port=9922" -i "username=prisoner"
 ```
 
-Chrome may block sound until you press Play (تشغيل). The arrow keys and Enter act as the TV remote.
+Keep the name `tv`, because the npm scripts use it.
 
-## Connect the TV (once)
+### 4. Get the TV's key
 
-1. On the TV, install **Developer Mode** from the LG store and sign in.
-2. Turn on **Dev Mode Status**. The TV reboots.
-3. Open Developer Mode again and turn on **Key Server**.
-4. On the computer, replace `TV_IP` with the TV's IP address and run:
+```
+npx ares-novacom --device tv --getkey
+```
 
-   ```
-   npx ares-setup-device --add tv -i "host=TV_IP" -i "port=9922" -i "username=prisoner"
-   npx ares-novacom --device tv --getkey
-   ```
+When it asks for the passphrase, enter the one shown in the Developer Mode app. It is case-sensitive.
 
-   Enter the passphrase shown on the TV. It is case-sensitive.
+Check the connection. This should show the TV's model and webOS version:
 
-The npm scripts expect the device to be named `tv`.
+```
+npx ares-device --device tv --system-info
+```
 
-## Install on the TV
+### 5. Install and open the app
 
 ```
 npm run package
@@ -52,13 +66,31 @@ npm run install-tv
 npm run launch-tv
 ```
 
+The app also appears among the TV's apps. To install a newer version, repeat this step.
+
+### Keep it installed
+
+Developer Mode expires. Press **EXTEND** in the Developer Mode app before the time runs out, or the TV removes the app.
+
+### If something goes wrong
+
+- **The TV's IP address changed:** run `npx ares-setup-device --modify tv -i "host=TV_IP"` with the new address.
+- **The TV refuses the connection or the key:** check that Developer Mode and Key Server are on, then repeat step 4.
+- **The app is gone from the TV:** Developer Mode has probably expired. Turn it on again, then repeat steps 4 and 5.
+
+## Test on a computer
+
+```
+google-chrome app/index.html
+```
+
+Chrome may block sound until you press Play (تشغيل). The arrow keys and Enter act as the TV remote.
+
 To open the debugger for the app running on the TV:
 
 ```
 npm run inspect-tv
 ```
-
-Developer Mode expires. Press **EXTEND** in the Developer Mode app before the time runs out, or the TV removes the app.
 
 ## Project files
 
