@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=1920">
   <title>إذاعة القرآن الكريم</title>
+  <script>
+    // Before the page is drawn, so the default colours do not flash.
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'green');
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -102,6 +106,17 @@
         <span class="switch"></span>
       </button>
       <p id="screensaver-note"></p>
+      <h3 id="themes-title">ألوان التطبيق</h3>
+      <div id="themes" role="radiogroup" aria-labelledby="themes-title">
+        <button type="button" role="radio" data-value="green"><span class="swatch" style="background: #0d5243"></span>أخضر</button>
+        <button type="button" role="radio" data-value="blue"><span class="swatch" style="background: #173d6b"></span>أزرق</button>
+        <button type="button" role="radio" data-value="burgundy"><span class="swatch" style="background: #5e1f2b"></span>عنابي</button>
+        <button type="button" role="radio" data-value="black"><span class="swatch" style="background: #141414"></span>أسود</button>
+        <button type="button" role="radio" data-value="turquoise"><span class="swatch" style="background: #0c5663"></span>فيروزي</button>
+        <button type="button" role="radio" data-value="purple"><span class="swatch" style="background: #472a70"></span>بنفسجي</button>
+        <button type="button" role="radio" data-value="brown"><span class="swatch" style="background: #573c1e"></span>بني</button>
+        <button type="button" role="radio" data-value="grey"><span class="swatch" style="background: #43515c"></span>رمادي</button>
+      </div>
       <button id="settings-close" type="button">إغلاق</button>
     </div>
   </div>
