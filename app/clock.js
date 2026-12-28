@@ -35,29 +35,33 @@
   function timeText(date) {
     var h = date.getUTCHours();
     return pad(h % 12 || 12) + ':' + pad(date.getUTCMinutes()) + ':' + pad(date.getUTCSeconds()) +
-      (h < 12 ? ' am' : ' pm');
+      (h < 12 ? ' AM' : ' PM');
   }
 
   var hijriFormat = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
     day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
   });
 
-  function dateText(date) {
+  function miladiText(date) {
+    return date.getUTCDate() + ' ' + MONTHS[date.getUTCMonth()] + ' ' + date.getUTCFullYear();
+  }
+
+  function hijriText(date) {
     var hijri = {};
     var shifted = new Date(date.getTime() + window.APP_CONFIG.hijriOffsetDays * DAY);
     hijriFormat.formatToParts(shifted).forEach(function (part) { hijri[part.type] = part.value; });
-    return date.getUTCDate() + ' ' + MONTHS[date.getUTCMonth()] + ' ' + date.getUTCFullYear() + ' -- ' +
-      hijri.day + ' ' + HIJRI_MONTHS[hijri.month - 1] + ' ' + hijri.year;
+    return hijri.day + ' ' + HIJRI_MONTHS[hijri.month - 1] + ' ' + hijri.year;
   }
 
   var clockEl = document.getElementById('clock');
-  var dateEl = document.getElementById('date');
+  var miladiEl = document.getElementById('date-miladi');
+  var hijriEl = document.getElementById('date-hijri');
 
   function tick() {
     var now = cairoNow();
-    var date = dateText(now);
     clockEl.textContent = timeText(now);
-    if (dateEl.textContent !== date) { dateEl.textContent = date; }
+    miladiEl.textContent = miladiText(now);
+    hijriEl.textContent = hijriText(now);
     setTimeout(tick, 1000 - Date.now() % 1000);
   }
   tick();

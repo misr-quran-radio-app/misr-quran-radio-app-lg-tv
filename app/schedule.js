@@ -24,7 +24,7 @@
   var busy = false;
   var retryAt = 0;
   var current = -1;
-  var scrolledAt = -Infinity;
+  var scrolledAt = -Infinity; // when the listener last scrolled
 
   function minutes(text) {
     var m = /^(\d+):(\d+) (AM|PM)$/i.exec(text.trim());
@@ -45,8 +45,8 @@
         start: day + shift + from * MINUTE,
         // "01:28" means until the end of that minute
         end: day + shift + (to + 1) * MINUTE + (to < from ? DAY : 0),
-        from: item.fromTime.trim().toLowerCase(),
-        to: item.toTime.trim().toLowerCase(),
+        from: item.fromTime.trim().toUpperCase(),
+        to: item.toTime.trim().toUpperCase(),
         title: item.title.trim()
       };
     });
@@ -80,6 +80,9 @@
     });
   }
 
+  // Keeps "03:00 PM" in that order inside Arabic text.
+  function ltr(text) { return '\u2066' + text + '\u2069'; }
+
   function element(tag, className, text) {
     var el = document.createElement(tag);
     el.className = className;
@@ -94,6 +97,7 @@
       p.row = document.createElement('li');
       p.row.appendChild(element('span', 'time', p.from));
       p.row.appendChild(element('span', 'title', p.title));
+      p.row.appendChild(element('span', 'duration', Math.round((p.end - p.start) / MINUTE) + ' د'));
       listEl.appendChild(p.row);
     });
     loadedDay = result.day;
@@ -124,27 +128,29 @@
     return -1;
   }
 
-  function scrollToCurrent(smooth) {
-    if (current < 0) { return; }
+  // Keeps the current programme a third of the way down, unless the listener
+  // has just scrolled. Checked every second because the list can change size.
+  function followCurrent() {
+    if (current < 0 || Date.now() - scrolledAt < FOLLOW_MS) { return; }
     var row = programs[current].row;
-    listEl.scrollTo({
-      top: row.offsetTop - (listEl.clientHeight - row.offsetHeight) / 3,
-      behavior: smooth ? 'smooth' : 'auto'
-    });
+    var top = row.offsetTop - (listEl.clientHeight - row.offsetHeight) / 3;
+    top = Math.max(0, Math.min(top, listEl.scrollHeight - listEl.clientHeight));
+    var distance = Math.abs(listEl.scrollTop - top);
+    if (distance > 2) {
+      listEl.scrollTo({ top: top, behavior: distance > listEl.clientHeight ? 'auto' : 'smooth' });
+    }
   }
 
   function showCurrent(now) {
     var index = findCurrent(now);
     if (index !== current || !nowTitle.textContent) {
-      var first = current < 0;
       current = index;
       programs.forEach(function (p, i) {
         p.row.className = i === index ? 'current' : (p.end <= now ? 'past' : '');
       });
       var p = programs[index];
       nowTitle.textContent = p ? p.title : 'إذاعة القرآن الكريم';
-      nowTimes.textContent = p ? p.from + ' – ' + p.to : '';
-      if (Date.now() - scrolledAt > FOLLOW_MS) { scrollToCurrent(!first); }
+      nowTimes.textContent = p ? 'من ' + ltr(p.from) + ' إلى ' + ltr(p.to) : '';
     }
     var upcoming = programs.filter(function (q) { return q.start > now; })[0];
     nextEl.textContent = upcoming ? 'التالي: ' + upcoming.title : '';
@@ -162,10 +168,7 @@
     var stale = loadedDay === null || finished || Date.now() - loadedAt > RELOAD_MS;
     if (stale && !busy && Date.now() >= retryAt) { load(now); }
     if (programs.length) { showCurrent(now); }
-    if (scrolledAt > 0 && Date.now() - scrolledAt > FOLLOW_MS) {
-      scrolledAt = -Infinity;
-      scrollToCurrent(true);
-    }
+    followCurrent();
   }
 
   document.addEventListener('keydown', function (e) {

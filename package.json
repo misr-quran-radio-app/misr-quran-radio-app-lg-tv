@@ -1,10 +1,10 @@
 {
   "name": "quran-radio-tv",
-  "version": "0.2.1",
+  "version": "0.2.7",
   "private": true,
   "scripts": {
     "package": "ares-package --no-minify ./app ./service -o ./dist",
-    "install-tv": "ares-install --device tv ./dist/org.quranradio.app_0.2.1_all.ipk",
+    "install-tv": "ares-install --device tv ./dist/org.quranradio.app_0.2.7_all.ipk",
     "launch-tv": "ares-launch --device tv org.quranradio.app",
     "inspect-tv": "ares-inspect --device tv --app org.quranradio.app --open"
   },

@@ -39,6 +39,7 @@
   var statusEl = document.getElementById('status');
   var statusText = document.getElementById('status-text');
   var toggleBtn = document.getElementById('toggle');
+  var toggleText = document.getElementById('toggle-text');
   var refreshBtn = document.getElementById('refresh');
 
   var wanted = false;      // the listener wants sound
@@ -51,7 +52,8 @@
   function render(state) {
     statusEl.setAttribute('data-state', state === 'blocked' ? 'stopped' : state);
     statusText.textContent = TEXT[state];
-    toggleBtn.textContent = wanted ? 'إيقاف' : 'تشغيل';
+    toggleBtn.setAttribute('data-action', wanted ? 'stop' : 'play');
+    toggleText.textContent = wanted ? 'إيقاف' : 'تشغيل';
   }
 
   function unload() {
