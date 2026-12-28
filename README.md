@@ -3,7 +3,7 @@
 An unofficial LG webOS TV app that plays the live audio of
 [إذاعة القرآن الكريم من القاهرة](https://misrquran.gov.eg/home) (Quran Radio, Cairo).
 
-It shows a static screen with two buttons, Refresh and Stop/Play, and reconnects by itself if the stream drops.
+It shows the current programme with a progress bar, today's programme list, a digital clock, and the Gregorian and Hijri dates. Two buttons control the sound, Refresh and Stop/Play, and the app reconnects by itself if the stream drops. On the remote, Up and Down scroll the list.
 
 Tested on webOS 22 (Chromium 87).
 
@@ -64,8 +64,10 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 
 | File | Purpose |
 |---|---|
-| `app/config.js` | Stream address |
+| `app/config.js` | Stream and programme list addresses, Hijri date adjustment |
 | `app/app.js` | Playback, reconnecting and remote keys |
+| `app/clock.js` | Cairo time, clock and dates |
+| `app/schedule.js` | Programme list, current programme and progress |
 | `app/loader.js` | Sends stream requests through the service |
 | `service/relay.js` | Fetches the stream over steady connections to the station's servers |
 | `service/index.js`, `service/services.json` | Runs the relay as a webOS service |
@@ -80,4 +82,7 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 - **Why there is a service:** the test TV's browser dropped all its connections every few seconds, and some of the station's servers refuse about half of all new ones. Together that caused long silences. The service runs outside the browser, keeps its connections open and prefers the servers that answer.
 - **In Chrome there is no service:** the stream is fetched directly, so test connection problems on the TV.
 - **The sound is about 25 seconds behind live:** that buffer covers short interruptions.
+- **All times are Cairo time:** the app calculates Egypt's summer time itself, because webOS 22 does not know it returned in 2023.
+- **The Hijri date is one day off:** it is calculated and can differ from the official date in Egypt. Set `hijriOffsetDays` in `app/config.js` to `1` or `-1`.
+- **The broadcast day starts around 1 AM:** until then the app shows the previous day's list.
 - **Changing the version:** update it in `app/appinfo.json`, and in both `version` and the `install-tv` script in `package.json`.

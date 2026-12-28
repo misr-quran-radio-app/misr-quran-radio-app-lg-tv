@@ -10,17 +10,40 @@
   <!-- The stream also carries video; the opaque screen below covers it. -->
   <video id="player" playsinline></video>
   <main id="screen">
-    <h1>إذاعة القرآن الكريم</h1>
-    <p class="subtitle">من القاهرة</p>
-    <p id="status" role="status" data-state="connecting"><span class="dot"></span><span id="status-text"></span></p>
-    <div class="controls">
-      <button id="toggle" type="button">إيقاف</button>
-      <button id="refresh" type="button">تحديث البث</button>
+    <header>
+      <div>
+        <h1>إذاعة القرآن الكريم</h1>
+        <p class="subtitle">من القاهرة</p>
+      </div>
+      <div class="datetime">
+        <p id="clock" dir="ltr"></p>
+        <p id="date"></p>
+      </div>
+    </header>
+    <div class="columns">
+      <section class="now">
+        <p id="status" role="status" data-state="connecting"><span class="dot"></span><span id="status-text"></span></p>
+        <h2 id="now-title"></h2>
+        <p class="now-info"><span id="now-times" dir="ltr"></span><span id="now-left"></span></p>
+        <div id="progress"><div id="progress-fill"></div></div>
+        <p id="next"></p>
+        <div class="controls">
+          <button id="toggle" type="button">إيقاف</button>
+          <button id="refresh" type="button">تحديث البث</button>
+        </div>
+      </section>
+      <section class="today">
+        <h3>برامج اليوم</h3>
+        <p id="programs-message"></p>
+        <ol id="programs"></ol>
+      </section>
     </div>
   </main>
   <script src="lib/hls.light.min.js"></script>
   <script src="config.js"></script>
   <script src="loader.js"></script>
   <script src="app.js"></script>
+  <script src="clock.js"></script>
+  <script src="schedule.js"></script>
 </body>
 </html>
