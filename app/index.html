@@ -16,6 +16,7 @@
   <main id="screen">
     <header>
       <h1><img id="logo" src="logo.webp" alt="إذاعة القرآن الكريم من القاهرة"></h1>
+      <p id="autoclose-badge" hidden></p>
       <div class="datetime">
         <p id="clock" dir="ltr"></p>
         <p id="date"><span id="date-day"></span><span id="date-miladi"></span><span id="date-hijri"></span></p>
@@ -101,23 +102,44 @@
   <div id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
     <div class="window">
       <h2 id="settings-title">الإعدادات</h2>
-      <button id="screensaver" type="button" role="switch" aria-checked="true">
-        <span>شاشة التوقف</span>
-        <span class="switch"></span>
-      </button>
-      <p id="screensaver-note"></p>
+      <div class="options">
+        <div>
+          <button id="screensaver" class="option" type="button" role="switch" aria-checked="true" data-row="1">
+            <span>شاشة التوقف</span>
+            <span class="switch"></span>
+          </button>
+          <p id="screensaver-note" class="note"></p>
+        </div>
+        <div>
+          <button id="autoclose" class="option" type="button" role="switch" aria-checked="false" data-row="1">
+            <span>إغلاق التطبيق تلقائيًا</span>
+            <span class="switch"></span>
+          </button>
+          <div class="duration">
+            <span>ساعات</span>
+            <button type="button" data-row="2" data-unit="hours" data-step="-1" aria-label="إنقاص ساعات">−</button>
+            <span id="autoclose-hours" class="value"></span>
+            <button type="button" data-row="2" data-unit="hours" data-step="1" aria-label="زيادة ساعات">+</button>
+            <span>دقائق</span>
+            <button type="button" data-row="2" data-unit="minutes" data-step="-1" aria-label="إنقاص دقائق">−</button>
+            <span id="autoclose-minutes" class="value"></span>
+            <button type="button" data-row="2" data-unit="minutes" data-step="1" aria-label="زيادة دقائق">+</button>
+          </div>
+          <p id="autoclose-note" class="note"></p>
+        </div>
+      </div>
       <h3 id="themes-title">ألوان التطبيق</h3>
       <div id="themes" role="radiogroup" aria-labelledby="themes-title">
-        <button type="button" role="radio" data-value="green"><span class="swatch" style="background: #0d5243"></span>أخضر</button>
-        <button type="button" role="radio" data-value="blue"><span class="swatch" style="background: #173d6b"></span>أزرق</button>
-        <button type="button" role="radio" data-value="burgundy"><span class="swatch" style="background: #5e1f2b"></span>عنابي</button>
-        <button type="button" role="radio" data-value="black"><span class="swatch" style="background: #141414"></span>أسود</button>
-        <button type="button" role="radio" data-value="turquoise"><span class="swatch" style="background: #0c5663"></span>فيروزي</button>
-        <button type="button" role="radio" data-value="purple"><span class="swatch" style="background: #472a70"></span>بنفسجي</button>
-        <button type="button" role="radio" data-value="brown"><span class="swatch" style="background: #573c1e"></span>بني</button>
-        <button type="button" role="radio" data-value="grey"><span class="swatch" style="background: #43515c"></span>رمادي</button>
+        <button type="button" role="radio" data-row="3" data-value="green"><span class="swatch" style="background: #0d5243"></span>أخضر</button>
+        <button type="button" role="radio" data-row="3" data-value="blue"><span class="swatch" style="background: #173d6b"></span>أزرق</button>
+        <button type="button" role="radio" data-row="3" data-value="burgundy"><span class="swatch" style="background: #5e1f2b"></span>عنابي</button>
+        <button type="button" role="radio" data-row="3" data-value="black"><span class="swatch" style="background: #141414"></span>أسود</button>
+        <button type="button" role="radio" data-row="3" data-value="turquoise"><span class="swatch" style="background: #0c5663"></span>فيروزي</button>
+        <button type="button" role="radio" data-row="3" data-value="purple"><span class="swatch" style="background: #472a70"></span>بنفسجي</button>
+        <button type="button" role="radio" data-row="3" data-value="brown"><span class="swatch" style="background: #573c1e"></span>بني</button>
+        <button type="button" role="radio" data-row="3" data-value="grey"><span class="swatch" style="background: #43515c"></span>رمادي</button>
       </div>
-      <button id="settings-close" type="button">إغلاق</button>
+      <button id="settings-close" type="button" data-row="4">إغلاق</button>
     </div>
   </div>
   <script src="lib/hls.light.min.js"></script>
@@ -126,6 +148,7 @@
   <script src="visualizer.js"></script>
   <script src="app.js"></script>
   <script src="clock.js"></script>
+  <script src="autoclose.js"></script>
   <script src="settings.js"></script>
   <script src="schedule.js"></script>
   <script src="prayers.js"></script>

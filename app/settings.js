@@ -18,7 +18,7 @@
   var note = document.getElementById('screensaver-note');
   var closeBtn = document.getElementById('settings-close');
   var themeBtns = Array.prototype.slice.call(document.querySelectorAll('#themes button'));
-  var rows = [[toggle], themeBtns.slice(0, 4), themeBtns.slice(4), [closeBtn]]; // as on screen
+  var buttons = Array.prototype.slice.call(dialog.querySelectorAll('button'));
   var allowed = localStorage.getItem(STORE_KEY) !== 'off';
   var request = null;   // kept: letting it go would end the subscription
   var answer = null;    // kept until the TV has replied
@@ -95,16 +95,28 @@
       showTheme(name);
     });
   });
-  [toggle, closeBtn].concat(themeBtns).forEach(function (btn) {
+  buttons.forEach(function (btn) {
     btn.addEventListener('mouseenter', function () { btn.focus(); });
   });
 
-  // Up and Down change row; Left and Right move along it, starting on the right.
+  // Left and Right move along a row (data-row in index.html), starting on the
+  // right. Up and Down go to the closest button in the next row that has any.
   function moveFocus(down, along) {
-    var row = rows.findIndex(function (r) { return r.indexOf(document.activeElement) >= 0; });
-    var column = row < 0 ? 0 : rows[row].indexOf(document.activeElement) + along;
-    var target = rows[Math.max(0, Math.min(row + down, rows.length - 1))];
-    target[Math.max(0, Math.min(column, target.length - 1))].focus();
+    var from = buttons.indexOf(document.activeElement) < 0 ? toggle : document.activeElement;
+    var enabled = buttons.filter(function (btn) { return !btn.disabled; });
+    function rowOf(btn) { return Number(btn.getAttribute('data-row')); }
+    if (along) {
+      var row = enabled.filter(function (btn) { return rowOf(btn) === rowOf(from); });
+      (row[row.indexOf(from) + along] || from).focus();
+      return;
+    }
+    function center(btn) { var box = btn.getBoundingClientRect(); return box.left + box.width / 2; }
+    var target = enabled.filter(function (btn) {
+      return (rowOf(btn) - rowOf(from)) * down > 0;
+    }).sort(function (a, b) {
+      return (rowOf(a) - rowOf(b)) * down || Math.abs(center(a) - center(from)) - Math.abs(center(b) - center(from));
+    })[0];
+    (target || from).focus();
   }
 
   // While open, the arrows move inside the window only.

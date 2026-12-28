@@ -71,6 +71,7 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 | `app/prayers.js` | Prayer times, the current prayer and the countdown to the next |
 | `app/visualizer.js` | Bars that move with the sound |
 | `app/settings.js` | Settings window: screensaver on or off, colour theme |
+| `app/autoclose.js` | Closes the app after a chosen time |
 | `app/loader.js` | Sends stream requests through the service |
 | `service/relay.js` | Fetches the stream over steady connections to the station's servers |
 | `service/index.js`, `service/services.json` | Runs the relay as a webOS service |
