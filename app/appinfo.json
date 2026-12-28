@@ -1,0 +1,13 @@
+{
+  "id": "org.quranradio.app",
+  "version": "0.1.1",
+  "vendor": "Personal",
+  "type": "web",
+  "main": "index.html",
+  "title": "إذاعة القرآن الكريم",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#06352b",
+  "resolution": "1920x1080",
+  "requiredACG": []
+}

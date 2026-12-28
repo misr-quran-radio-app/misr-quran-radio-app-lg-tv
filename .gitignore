@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Packaged TV app (npm run package)
+dist/
+*.ipk
+
+# Logs
+*.log
+
+# Local settings and keys
+.env
+.env.*
+*_webos
+*.pem
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store

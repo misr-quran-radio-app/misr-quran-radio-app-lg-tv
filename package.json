@@ -1,0 +1,15 @@
+{
+  "name": "quran-radio-tv",
+  "version": "0.1.1",
+  "private": true,
+  "scripts": {
+    "package": "ares-package --no-minify ./app -o ./dist",
+    "install-tv": "ares-install --device tv ./dist/org.quranradio.app_0.1.1_all.ipk",
+    "launch-tv": "ares-launch --device tv org.quranradio.app",
+    "inspect-tv": "ares-inspect --device tv --app org.quranradio.app --open"
+  },
+  "devDependencies": {
+    "@webos-tools/cli": "^3.2.6",
+    "hls.js": "^1.7.5"
+  }
+}
