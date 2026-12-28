@@ -3,7 +3,7 @@
 An unofficial LG webOS TV app that plays the live audio of
 [إذاعة القرآن الكريم من القاهرة](https://misrquran.gov.eg/home) (Quran Radio, Cairo).
 
-It shows the current programme with a progress bar, today's programme list, a digital clock, and the Gregorian and Hijri dates. Two buttons control the sound, Refresh and Stop/Play, and the app reconnects by itself if the stream drops. On the remote, Up and Down scroll the list.
+It shows the current programme with a progress bar, today's programme list, prayer times, a digital clock, and the Gregorian and Hijri dates. Two buttons control the sound, Refresh and Stop/Play, and the app reconnects by itself if the stream drops. On the remote, Up and Down scroll the list.
 
 Tested on webOS 22 (Chromium 87).
 
@@ -64,10 +64,11 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 
 | File | Purpose |
 |---|---|
-| `app/config.js` | Stream and programme list addresses, Hijri date adjustment |
+| `app/config.js` | Addresses, city for the prayer times, Hijri date adjustment |
 | `app/app.js` | Playback, reconnecting and remote keys |
 | `app/clock.js` | Cairo time, clock and dates |
 | `app/schedule.js` | Programme list, current programme and progress |
+| `app/prayers.js` | Prayer times, the current prayer and the countdown to the next |
 | `app/loader.js` | Sends stream requests through the service |
 | `service/relay.js` | Fetches the stream over steady connections to the station's servers |
 | `service/index.js`, `service/services.json` | Runs the relay as a webOS service |

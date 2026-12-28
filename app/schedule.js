@@ -134,6 +134,7 @@
     if (current < 0 || Date.now() - scrolledAt < FOLLOW_MS) { return; }
     var row = programs[current].row;
     var top = row.offsetTop - (listEl.clientHeight - row.offsetHeight) / 3;
+    top = Math.round(top / row.offsetHeight) * row.offsetHeight; // no half rows
     top = Math.max(0, Math.min(top, listEl.scrollHeight - listEl.clientHeight));
     var distance = Math.abs(listEl.scrollTop - top);
     if (distance > 2) {
@@ -174,8 +175,9 @@
   document.addEventListener('keydown', function (e) {
     if (e.keyCode !== KEY.UP && e.keyCode !== KEY.DOWN) { return; }
     e.preventDefault();
+    if (!programs.length) { return; }
     scrolledAt = Date.now();
-    listEl.scrollBy({ top: (e.keyCode === KEY.UP ? -1 : 1) * listEl.clientHeight / 2, behavior: 'smooth' });
+    listEl.scrollBy({ top: (e.keyCode === KEY.UP ? -1 : 1) * 5 * listEl.firstChild.offsetHeight, behavior: 'smooth' });
   });
   listEl.addEventListener('wheel', function () { scrolledAt = Date.now(); });
 

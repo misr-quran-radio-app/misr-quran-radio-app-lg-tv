@@ -4,7 +4,7 @@ body { color: #f6f1e3; font-family: "LG Smart UI", "Noto Naskh Arabic", "Noto Sa
 #player { position: fixed; top: 0; left: 0; width: 320px; height: 180px; }
 #screen {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1;
-  display: flex; flex-direction: column; padding: 44px 80px 56px;
+  display: flex; flex-direction: column; padding: 44px 80px 36px;
   background: #06352b;
 }
 header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
@@ -17,7 +17,7 @@ h1 { height: 170px; }
 #date-hijri { margin-right: 24px; padding-right: 24px; border-right: 3px solid #4d7a6c; color: #d9b65d; }
 
 .columns { flex: 1; min-height: 0; display: flex; }
-.now { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; margin-left: 72px; }
+.now { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; margin-left: 72px; }
 #now-title { min-height: 180px; margin: 24px 0; font-size: 64px; line-height: 1.4; color: #f6f1e3; }
 .now-info { display: flex; justify-content: space-between; min-height: 52px; font-size: 34px; color: #c9d6cf; }
 #progress { height: 16px; margin: 16px 0 28px; border-radius: 8px; background: #0d5243; overflow: hidden; }
@@ -27,15 +27,27 @@ h1 { height: 170px; }
 .today { width: 960px; display: flex; flex-direction: column; padding: 28px 32px; border-radius: 24px; background: #042821; }
 h3 { margin-bottom: 16px; font-size: 40px; color: #d9b65d; }
 #programs-message { font-size: 30px; }
-#programs { position: relative; flex: 1; min-height: 0; overflow-y: scroll; list-style: none; }
+/* Nine whole rows of 60px */
+#programs { position: relative; flex: none; height: 540px; overflow-y: scroll; list-style: none; }
 #programs::-webkit-scrollbar { display: none; }
-#programs li { display: flex; align-items: center; height: 64px; padding: 0 20px; border-radius: 12px; font-size: 30px; }
+#programs li { display: flex; align-items: center; height: 60px; padding: 0 20px; border-radius: 12px; font-size: 30px; }
 #programs .time { flex: none; width: 150px; direction: ltr; text-align: right; color: #d9b65d; }
 #programs .title { flex: 1; min-width: 0; margin-right: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #programs .duration { flex: none; width: 90px; margin-right: 16px; text-align: left; font-size: 26px; color: #c9d6cf; }
 #programs .past { opacity: 0.5; }
 #programs .current { background: #f6f1e3; color: #06352b; font-weight: bold; }
 #programs .current .time, #programs .current .duration { color: #7a5a10; }
+
+#prayers { flex: none; display: flex; height: 92px; margin-top: 24px; padding: 10px; border-radius: 24px; background: #042821; list-style: none; }
+#prayers li { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 16px; font-size: 28px; }
+#prayers svg { flex: none; width: 36px; height: 36px; fill: #d9b65d; }
+#prayers div { margin-right: 12px; line-height: 1.25; }
+#prayers .countdown { font-size: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+#prayers .countdown:empty { display: none; }
+#prayers .time { display: inline-block; margin-right: 12px; direction: ltr; color: #d9b65d; }
+#prayers .current { background: #f6f1e3; color: #06352b; font-weight: bold; }
+#prayers .current svg { fill: #7a5a10; }
+#prayers .current .time { color: #7a5a10; }
 
 #status { display: flex; align-items: center; font-size: 34px; }
 .dot { width: 24px; height: 24px; margin-left: 20px; border-radius: 50%; background: #d9b65d; }
