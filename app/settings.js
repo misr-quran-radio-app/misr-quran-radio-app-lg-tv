@@ -17,6 +17,9 @@
   var toggle = document.getElementById('screensaver');
   var note = document.getElementById('screensaver-note');
   var closeBtn = document.getElementById('settings-close');
+  var main = document.getElementById('settings-main');
+  var cities = document.getElementById('cities');
+  var cityBtn = document.getElementById('city-open');
   var themeBtns = Array.prototype.slice.call(document.querySelectorAll('#themes button'));
   var buttons = Array.prototype.slice.call(dialog.querySelectorAll('button'));
   var allowed = localStorage.getItem(STORE_KEY) !== 'off';
@@ -67,7 +70,7 @@
 
   function isOpen() { return !dialog.hidden; }
 
-  // The window is a history entry, so the remote's Back button closes it.
+  // Each window is a history entry, so the remote's Back button closes it.
   function open() {
     if (isOpen()) { return; }
     history.pushState({ settings: true }, '');
@@ -75,7 +78,23 @@
     toggle.focus();
   }
 
+  function showCities(show) {
+    cities.hidden = !show;
+    main.hidden = show;
+    (show ? cities.querySelector('[aria-checked="true"]') : cityBtn).focus();
+  }
+
+  cityBtn.addEventListener('click', function () {
+    history.pushState({ cities: true }, '');
+    showCities(true);
+  });
+  // Choosing a city (see city.js) also goes back to the settings.
+  cities.addEventListener('click', function (e) {
+    if (e.target.tagName === 'BUTTON') { history.back(); }
+  });
+
   window.addEventListener('popstate', function () {
+    if (!cities.hidden) { showCities(false); return; }
     dialog.hidden = true;
     openBtn.focus();
   });
@@ -102,8 +121,10 @@
   // Left and Right move along a row (data-row in index.html), starting on the
   // right. Up and Down go to the closest button in the next row that has any.
   function moveFocus(down, along) {
-    var from = buttons.indexOf(document.activeElement) < 0 ? toggle : document.activeElement;
-    var enabled = buttons.filter(function (btn) { return !btn.disabled; });
+    var enabled = buttons.filter(function (btn) {
+      return !btn.disabled && !btn.parentNode.closest('[hidden]');
+    });
+    var from = enabled.indexOf(document.activeElement) < 0 ? enabled[0] : document.activeElement;
     function rowOf(btn) { return Number(btn.getAttribute('data-row')); }
     if (along) {
       var row = enabled.filter(function (btn) { return rowOf(btn) === rowOf(from); });

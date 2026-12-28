@@ -34,7 +34,7 @@
     steps.forEach(function (btn) { btn.disabled = on; });
     hoursEl.textContent = pad(hours);
     minutesEl.textContent = pad(minutes);
-    note.textContent = text || 'اختر المدة ثم فعّل الخيار.';
+    note.textContent = text;
     badge.textContent = text;
     badge.hidden = !on;
   }

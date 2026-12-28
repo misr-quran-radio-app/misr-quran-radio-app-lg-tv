@@ -64,10 +64,11 @@ Developer Mode expires. Press **EXTEND** in the Developer Mode app before the ti
 
 | File | Purpose |
 |---|---|
-| `app/config.js` | Addresses, city for the prayer times, Hijri date adjustment |
+| `app/config.js` | Addresses, Hijri date adjustment |
 | `app/app.js` | Playback, reconnecting and remote keys |
 | `app/clock.js` | Cairo time, clock and dates |
 | `app/schedule.js` | Programme list, current programme and progress |
+| `app/city.js` | The cities in Egypt for the prayer times, and choosing one |
 | `app/prayers.js` | Prayer times, the current prayer and the countdown to the next |
 | `app/visualizer.js` | Bars that move with the sound |
 | `app/settings.js` | Settings window: screensaver on or off, colour theme |

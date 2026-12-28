@@ -7,7 +7,7 @@
   var RETRY_MS = 5000;
   var RELOAD_MS = 60 * MINUTE;
 
-  var rows = Array.prototype.slice.call(document.querySelectorAll('#prayers li'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#prayers [data-prayer]'));
   var times = null;      // name -> time of day in Cairo, in milliseconds
   var nextLoadAt = 0;
 
@@ -26,11 +26,13 @@
   }
 
   function load() {
+    var city = window.City.current();
     nextLoadAt = Infinity;
-    fetch(window.APP_CONFIG.prayersUrl).then(function (res) {
+    fetch(window.APP_CONFIG.prayersUrl + '&lat=' + city.lat + '&lng=' + city.lng).then(function (res) {
       if (!res.ok) { throw new Error('prayers: HTTP ' + res.status); }
       return res.json();
     }).then(function (reply) {
+      if (city !== window.City.current()) { return; } // changed meanwhile
       var day = Math.floor(Date.now() / DAY) * DAY;
       var loaded = {};
       rows.forEach(function (row) {
@@ -41,6 +43,7 @@
       times = loaded;
       nextLoadAt = Date.now() + RELOAD_MS;
     }).catch(function (err) {
+      if (city !== window.City.current()) { return; }
       console.warn(err.message);
       nextLoadAt = Date.now() + RETRY_MS;
     }).then(show);
@@ -77,6 +80,17 @@
     if (Date.now() >= nextLoadAt) { load(); }
     show();
   }
+
+  // The old city's times must not stay under the new city's name.
+  window.City.onChange = function () {
+    times = null;
+    rows.forEach(function (row) {
+      row.className = '';
+      row.querySelector('.time').textContent = '';
+      row.querySelector('.countdown').textContent = '';
+    });
+    load();
+  };
 
   setInterval(update, 1000);
   update();
