@@ -4,6 +4,7 @@
 
   var HOUR = 3600000;
   var DAY = 24 * HOUR;
+  var WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   var HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
@@ -54,12 +55,14 @@
   }
 
   var clockEl = document.getElementById('clock');
+  var dayEl = document.getElementById('date-day');
   var miladiEl = document.getElementById('date-miladi');
   var hijriEl = document.getElementById('date-hijri');
 
   function tick() {
     var now = cairoNow();
     clockEl.textContent = timeText(now);
+    dayEl.textContent = WEEKDAYS[now.getUTCDay()];
     miladiEl.textContent = miladiText(now);
     hijriEl.textContent = hijriText(now);
     setTimeout(tick, 1000 - Date.now() % 1000);
