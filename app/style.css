@@ -4,12 +4,11 @@ body { color: #f6f1e3; font-family: "LG Smart UI", "Noto Naskh Arabic", "Noto Sa
 #player { position: fixed; top: 0; left: 0; width: 320px; height: 180px; }
 #screen {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1;
-  display: flex; flex-direction: column; padding: 56px 80px;
+  display: flex; flex-direction: column; padding: 44px 80px 56px;
   background: #06352b;
 }
-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
-h1 { font-size: 64px; line-height: 1.4; }
-.subtitle { font-size: 34px; color: #d9b65d; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+#logo { display: block; height: 170px; }
 .datetime { text-align: left; }
 #clock { font-family: "LG Smart UI", "Noto Sans", sans-serif; font-size: 80px; font-weight: bold; line-height: 1.2; font-variant-numeric: tabular-nums; }
 #date { font-size: 36px; color: #d9b65d; }
