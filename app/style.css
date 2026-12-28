@@ -49,6 +49,9 @@ h3 { margin-bottom: 16px; font-size: 40px; color: #d9b65d; }
 #prayers .current svg { fill: #7a5a10; }
 #prayers .current .time { color: #7a5a10; }
 
+.live { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+#visualizer { flex: none; width: 480px; height: 64px; }
+#status[data-state="retrying"] + #visualizer { display: none; }
 #status { display: flex; align-items: center; font-size: 34px; }
 .dot { width: 24px; height: 24px; margin-left: 20px; border-radius: 50%; background: #d9b65d; }
 #status[data-state="playing"] .dot { background: #4fd18b; }

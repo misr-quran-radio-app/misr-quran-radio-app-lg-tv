@@ -76,6 +76,7 @@
       hls.on(window.Hls.Events.ERROR, function (event, data) {
         if (data.fatal) { retry(); }
       });
+      window.Visualizer.attach(hls);
       hls.loadSource(url);
       hls.attachMedia(video);
     } else {
